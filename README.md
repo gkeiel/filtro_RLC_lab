@@ -1,0 +1,29 @@
+# Filtro RLC Lab
+
+Interface web para **simulação e controle em um filtro RLC**. A planta virtual é executada localmente no navegador e pode ser integrada a um Arduino em modo *hardware-in-the-loop* (*HIL*). Nesse modo, a aplicação emula a dinâmica mecânica da planta, enquanto o microcontrolador executa o algoritmo de controle.
+
+▶️ [ABRIR SIMULADOR](https://gkeiel.github.io/filtro_RLC_lab/)
+
+## Recursos
+
+- Simulação dinâmica da planta com integração Runge–Kutta de quarta ordem.
+- Animação da posição do eixo e referência, com visualização das medições e sinal de controle ao longo do tempo.
+- Ajuste dos parâmetros físicos estimados da planta e do passo de simulação.
+- Comunicação serial *HIL* com Arduino por Web Serial a 115200 baud.
+- Exibição de diagnósticos do *firmware*.
+
+## Executar
+
+1. Sirva esta pasta em `localhost` ou por HTTPS.
+2. Abra `index.html` no navegador.
+3. Insira os parâmetros do controlador e selecione **Iniciar**.
+3. Para usar o *HIL*, conecte um Arduino com o programa instalado e selecione **Conectar** na interface.
+
+A simulação local executa um controlador próprio, porém para controle *HIL* o microcontrolador deve responder ao protocolo usado pela página.
+
+## Notas
+
+- A simulação usa um passo inicial de 0,1 ms. No *HIL*, o estado é enviado a cada 2 ms (500 Hz).
+- Os valores de inércia do eixo, atrito e ganho torque/PWM são estimativas editáveis.
+- Temporizadores do navegador não garantem execução em tempo real. O *firmware HIL* deve interromper a saída se deixar de receber atualizações da página.
+- A interface foi desenvolvida com o auxílio de ferramentas de inteligência artificial, sendo posteriormente revisada e aprimorada pelo autor.

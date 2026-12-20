@@ -1,0 +1,79 @@
+﻿<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Filtro RLC Lab</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="app-shell"><aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">R<span>↗</span></span><span>rlc<span class="brand-light">lab</span></span></a><nav class="nav-list"><a class="nav-item active" href="#overview">▦ Visão geral</a><a class="nav-item" href="#telemetry">⌁ Medições</a></nav></aside>
+<main class="main" id="overview"><section class="page-heading"><div><h1>Filtro RLC</h1><p>Controle real e planta virtual. Explore o controle da tensão no capacitor com seu Arduino em malha fechada.</p></div></section>
+<section class="status-strip">
+  <div class="status-main"><span class="pulse" id="statusPulse"></span><div><small>ESTADO DO SISTEMA</small><b id="systemStatus">Aguardando</b></div></div>
+  <div class="status-divider"></div>
+  <div class="status-item"><span class="status-icon teal">⌘</span><span><small>CONTROLADOR</small><b id="controllerStatus">Desconectado</b></span></div>
+  <div class="status-item"><span class="status-icon">◷</span><span><small>TEMPO DE EXECUÇÃO</small><b id="elapsed">00:00.00</b></span></div>
+  <div class="status-item"><span class="status-icon">ϟ</span><span><small>PASSO DE SIMULAÇÃO</small><b id="simulationStepValue">0,1 ms</b></span></div>
+  <div class="status-right"><span class="mode-pill"><i></i><span id="modeLabel">SIMULAÇÃO LOCAL</span></span></div>
+</section>
+<section class="workspace-grid"><article class="panel plant-panel"><div class="panel-head"><h2>Planta virtual</h2></div><div class="plant-stage"><div class="stage-grid"></div><svg class="motor-svg rlc-svg" viewBox="0 0 760 360" role="img" aria-label="Esquema elétrico de filtro RLC série">
+  <defs>
+    <marker id="currentArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#d58b34" />
+    </marker>
+  </defs>
+  <path class="wire" d="M105 140 H190 M280 140 H330 M430 140 H490 M530 140 H680 V285 H105 M105 140 V180 M105 245 V285" />
+  <circle class="source" cx="105" cy="212" r="32" />
+  <text x="105" y="207" text-anchor="middle" class="svg-source-sign">+</text>
+  <text x="105" y="228" text-anchor="middle" class="svg-source-sign">−</text>
+  <text x="62" y="218" text-anchor="end" class="svg-label">u</text>
+  <path class="component" d="M190 140 L202 122 L218 158 L234 122 L250 158 L266 122 L280 140" />
+  <text x="235" y="100" text-anchor="middle" class="svg-label">R</text>
+  <path class="component" d="M330 140 C330 108 355 108 355 140 S380 172 380 140 S405 108 405 140 S430 172 430 140" />
+  <text x="380" y="100" text-anchor="middle" class="svg-label">L</text>
+  <path class="component" d="M490 140 H500 M520 140 H530 M500 111 V169 M520 111 V169" />
+  <text x="510" y="96" text-anchor="middle" class="svg-label">C</text>
+  <path class="current-arrow positive-arrow" d="M130 140 H177" />
+  <path class="current-arrow positive-arrow" d="M655 285 H608" />
+  <path class="current-arrow negative-arrow" d="M177 140 H130" />
+  <path class="current-arrow negative-arrow" d="M608 285 H655" />
+  <text x="153" y="126" text-anchor="middle" class="svg-current-label">i_L</text>
+  <path class="voltage-bracket" d="M510 184 V220 M503 184 H517 M503 220 H517" />
+  <text x="530" y="207" class="svg-label">v_c</text>
+  <text x="380" y="326" text-anchor="middle" class="svg-note">entrada u(t) · saída Vc(t)</text>
+</svg><div class="stage-caption"><span>Corrente no indutor<b>i<sub>L</sub></b></span><span>Tensão no capacitor <b>v<sub>c</sub></b></span></div><div class="stage-hint" id="stageHint">Pressione iniciar</div></div><div class="plant-footer">
+  <div><span class="footer-label">REFERÊNCIA DE TENSÃO</span><strong id="inputValue">0.00 V</strong><div class="torque-bar"><i id="inputTrack"></i></div></div>
+  <div><span class="footer-label">CORRENTE DO INDUTOR</span><strong id="currentValue">0.00 A</strong><div class="mini-track"><i id="currentTrack"></i></div></div>
+  <div><span class="footer-label">TENSÃO NO CAPACITOR</span><strong id="capacitorValue">0.00 V</strong><div class="mini-track"><i id="voltageTrack"></i></div></div>
+</div></article>
+<article class="panel operation-panel"><div class="panel-head"><h2>Controlador virtual</h2></div>
+  <div class="param-grid operation-grid">
+    <label><span>Referência de tensão <small>v<sub>c</sub><sup>*</sup></small></span><div><input id="virtualReference" type="number" value="5" step=".1"><small>V</small></div></label>
+    <label><span>Limite de controle</span><div><input id="pidLimit" type="number" value="12" step=".5"><small>V</small></div></label>
+    <label><span>Ganho proporcional <small>k<sub>p</sub></small></span><div><input id="pidKp" type="number" value="10" step="1"><small></small></div></label>
+    <label><span>Ganho integral <small>k<sub>i</sub></small></span><div><input id="pidKi" type="number" value="5" step="1"><small></small></div></label>
+    <label><span>Ganho derivativo <small>k<sub>d</sub></small></span><div><input id="pidKd" type="number" value="0" step="0.1"><small></small></div></label>
+  </div>
+  <div class="operation-foot"><div><button class="button button-quiet" id="resetBtn">Reiniciar</button><button class="button button-primary" id="runBtn"><span class="run-symbol">▶</span> Iniciar</button></div></div>
+  </article>
+<article class="panel signal-panel">
+  <div class="panel-head"><div><h2>Sinais</h2></div></div>
+  <div class="signal-list">
+    <div class="signal-row"><div class="signal-name"><i class="signal-mark aqua"></i><span><b>Corrente no indutor</b><small>i<sub>L</sub></small></span></div><strong id="iSignal">0.000 A</strong><span class="signal-tag">PLANTA</span></div>
+    <div class="signal-row"><div class="signal-name"><i class="signal-mark green"></i><span><b>Tensão no capacitor</b><small>v<sub>c</sub></small></span></div><strong id="vcSignal">0.00 V</strong><span class="signal-tag">PLANTA</span></div>
+    <div class="signal-row"><div class="signal-name"><i class="signal-mark orange"></i><span><b>Sinal de controle</b><small>u</small></span></div><strong id="uSignal">0.00 V</strong><span class="signal-tag hardware">CONTROLADOR</span></div>
+  </div>
+  <div class="controller-card">
+    <div class="controller-top"><span class="controller-icon">⌘</span><span><b>Controle HIL</b></span><span class="offline-pill" id="controllerPill">OFFLINE</span></div>
+    <button class="button connect-button" id="connectBtn"><span>⌘</span> Conectar controlador</button>
+    <p id="serialSupport">Web Serial · 115200 baud</p>
+  </div>
+</article>
+<section class="panel telemetry-panel" id="telemetry"><div class="panel-head telemetry-head"><h2>Medições</h2><div class="chart-legend">
+  <span><i class="legend-line aqua-line"></i> Referência de tensão <b>v<sub>c</sub><sup>*</sup></b></span>
+  <span><i class="legend-line green-line"></i> Tensão no capacitor <b>v<sub>c</sub></b></span>
+  </div><div class="chart-controls"><button class="range-btn" data-range="1">1 s</button><button class="range-btn active" data-range="5">5 s</button><button class="range-btn" data-range="10">10 s</button></div></div><div class="chart-wrap"><div class="chart-ylabels"><span>+12 V</span><span>+6 V</span><span>0 V</span><span>−6 V</span><span>−12 V</span></div><canvas id="telemetryChart"></canvas></div>
+  <div class="chart-footer"><span><i></i> <b id="sampleCount">0</b> amostras</span><span>Tempo <b id="chartElapsed">0.0 s</b></span></div></section></section>
+<section class="bottom-grid"><article class="panel params-panel"><div class="panel-head"><h2>Parâmetros da planta</h2><button class="text-button" id="paramsToggle">Editar</button></div>
+  <div class="param-grid">
+    <label style="flex-direction: column"><span>Resistência </span><div><input id="resistance" type="number" value="1000" step="1" disabled /><small>Ω</small></div></label>
+    <label style="flex-direction: column"><span>Indutância </span><div><input id="inductance" type="number" value="0.01" step="0.01" disabled /><small>H</small></div></label>
+    <label style="flex-direction: column"><span>Capacitância </span><div><input id="capacitance" type="number" value="0.01" step="0.001" disabled /><small>F</small></div></label>
+    <label style="flex-direction: column"><span>Passo de simulação </span><div><input id="simulationStep" type="number" value="0.1" step="0.01" disabled /><small>ms</small></div></label>
+  </div>
+  <div class="param-foot"><span>Integração numérica · RK4</span><button id="applyParams" disabled>Aplicar alterações</button>
+  </div>
+</article></section></main></div><script src="js/app.js"></script></body></html>
